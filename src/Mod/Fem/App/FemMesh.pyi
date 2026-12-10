@@ -208,8 +208,8 @@ class FemMesh(ComplexGeoData):
         """Return a list of node IDs which belong to a TopoVertex"""
 
     @constmethod
-    def getElementNodes(self, elem_id: int, /) -> tuple[int, ...]:
-        """Return a tuple of node IDs to a given element ID"""
+    def getElementNodes(self, elem_id: int, vtk_order: bool = False, /) -> tuple[int, ...]:
+        """Return element node IDs in native or VTK connectivity order."""
 
     @constmethod
     def getNodeElements(self, elem_id: int, elem_type: str = "All", /) -> tuple[int, ...]:

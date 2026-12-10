@@ -82,6 +82,12 @@ class _TaskPanel(base_femtaskpanel._BaseTaskPanel):
         form = QtGui.QFormLayout(page)
         self.quantity = QtGui.QComboBox()
         self.quantity.addItems(list(model.RESULT_QUANTITIES))
+        cfs_results = [o for o in obj.Document.Objects if hasattr(o, "OpenCFSSequence")]
+        if cfs_results:
+            from femsolver.opencfs.results import response_options
+            self.quantity.addItems(sorted(response_options(cfs_results)))
+        if self.quantity.findText(obj.Quantity) < 0:
+            self.quantity.addItem(obj.Quantity)
         self.quantity.setCurrentText(obj.Quantity)
         form.addRow("Quantity", self.quantity)
         self.aggregate = QtGui.QComboBox()
@@ -114,7 +120,10 @@ class _TaskPanel(base_femtaskpanel._BaseTaskPanel):
         obj.Source = self.source.currentText()
         obj.Unit = self.unit.text()
         obj.LoadStep = self.load_step.value()
-        obj.Quantity = self.quantity.currentText()
+        choice = self.quantity.currentText()
+        if choice not in obj.getEnumerationsOfProperty("Quantity"):
+            obj.Quantity = [*model.RESULT_QUANTITIES, choice]
+        obj.Quantity = choice
         obj.Aggregate = self.aggregate.currentText()
         obj.Expression = self.expression.text()
         obj.Column = self.column.text()

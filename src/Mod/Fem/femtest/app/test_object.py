@@ -340,6 +340,8 @@ class TestObjectType(unittest.TestCase):
         )
         self.assertEqual("Fem::SolverCalculiX", type_of_obj(ObjectsFem.makeSolverCalculiX(doc)))
         self.assertEqual("Fem::SolverElmer", type_of_obj(solverelmer))
+        self.assertEqual("Fem::SolverOpenCFS", type_of_obj(ObjectsFem.makeSolverOpenCFS(doc)))
+        self.assertEqual("Fem::OpenCFSDatPipeline", type_of_obj(ObjectsFem.makeOpenCFSDatPipeline(doc)))
         self.assertEqual("Fem::SolverMystran", type_of_obj(ObjectsFem.makeSolverMystran(doc)))
         self.assertEqual("Fem::SolverZ88", type_of_obj(ObjectsFem.makeSolverZ88(doc)))
         self.assertEqual(
@@ -571,6 +573,8 @@ class TestObjectType(unittest.TestCase):
         )
         self.assertTrue(is_of_type(ObjectsFem.makeSolverCalculiX(doc), "Fem::SolverCalculiX"))
         self.assertTrue(is_of_type(solverelmer, "Fem::SolverElmer"))
+        self.assertTrue(is_of_type(ObjectsFem.makeSolverOpenCFS(doc), "Fem::SolverOpenCFS"))
+        self.assertTrue(is_of_type(ObjectsFem.makeOpenCFSDatPipeline(doc), "Fem::OpenCFSDatPipeline"))
         self.assertTrue(is_of_type(ObjectsFem.makeSolverMystran(doc), "Fem::SolverMystran"))
         self.assertTrue(is_of_type(ObjectsFem.makeSolverZ88(doc), "Fem::SolverZ88"))
         self.assertTrue(
@@ -1041,6 +1045,13 @@ class TestObjectType(unittest.TestCase):
         self.assertTrue(is_derived_from(solver_elmer, "Fem::FemSolverObjectPython"))
         self.assertTrue(is_derived_from(solver_elmer, "Fem::SolverElmer"))
 
+        opencfs = ObjectsFem.makeSolverOpenCFS(doc)
+        self.assertTrue(is_derived_from(opencfs, "Fem::FemSolverObjectPython"))
+        self.assertTrue(is_derived_from(opencfs, "Fem::SolverOpenCFS"))
+        pipeline = ObjectsFem.makeOpenCFSDatPipeline(doc)
+        self.assertTrue(is_derived_from(pipeline, "App::FeaturePython"))
+        self.assertTrue(is_derived_from(pipeline, "Fem::OpenCFSDatPipeline"))
+
         # SolverMystran
         solver_mystran = ObjectsFem.makeSolverMystran(doc)
         self.assertTrue(is_derived_from(solver_mystran, "App::DocumentObject"))
@@ -1301,6 +1312,8 @@ class TestObjectType(unittest.TestCase):
         self.assertTrue(
             ObjectsFem.makeSolverCalculiX(doc).isDerivedFrom("Fem::FemSolverObjectPython")
         )
+        self.assertTrue(ObjectsFem.makeSolverOpenCFS(doc).isDerivedFrom("Fem::FemSolverObject"))
+        self.assertTrue(ObjectsFem.makeOpenCFSDatPipeline(doc).isDerivedFrom("App::FeaturePython"))
         self.assertTrue(solverelmer.isDerivedFrom("Fem::FemSolverObjectPython"))
         self.assertTrue(
             ObjectsFem.makeSolverMystran(doc).isDerivedFrom("Fem::FemSolverObjectPython")
@@ -1470,6 +1483,8 @@ def create_all_fem_objects_doc(doc):
 
     analysis.addObject(ObjectsFem.makeSolverCalculiXCcxTools(doc))
     analysis.addObject(ObjectsFem.makeSolverCalculiX(doc))
+    analysis.addObject(ObjectsFem.makeSolverOpenCFS(doc))
+    analysis.addObject(ObjectsFem.makeOpenCFSDatPipeline(doc))
     sol = analysis.addObject(ObjectsFem.makeSolverElmer(doc))[0]
     if pynastran_available:
         analysis.addObject(ObjectsFem.makeSolverMystran(doc))

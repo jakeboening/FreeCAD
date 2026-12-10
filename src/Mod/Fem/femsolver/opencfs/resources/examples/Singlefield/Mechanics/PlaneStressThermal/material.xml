@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<cfsMaterialDataBase xmlns="http://www.cfs++.org/material">
+  <material name="orthotropic">
+    <mechanical>
+      <density>
+        <linear>
+          <real>1.0</real>
+        </linear>
+      </density>
+      <elasticity>
+        <linear>
+          <!-- orthotropic stiffness tensor, computed from engineering constants (see orthotropic_material.py) -->
+          <tensor dim1="6" dim2="6">
+            <real>
+              2.176555716353111e+09 4.341534008683068e+08 3.589001447178003e+08 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00
+              4.341534008683068e+08 1.682344428364689e+09 3.907380607814761e+08 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00
+              3.589001447178003e+08 3.907380607814761e+08 1.123010130246020e+09 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00
+              0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00 5.000000000000000e+08 0.000000000000000e+00 0.000000000000000e+00
+              0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00 6.000000000000000e+08 0.000000000000000e+00
+              0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00 8.000000000000000e+08
+            </real>
+          </tensor>
+        </linear>
+      </elasticity>
+      <thermalExpansion>
+        <tensor dim1="6" dim2="1">
+          <real>
+            1.000000000000000e-06 1.200000000000000e-06 8.000000000000000e-07 0.000000000000000e+00 0.000000000000000e+00 0.000000000000000e+00
+          </real>
+        </tensor>
+        <refTemperature>
+          <real>0</real>
+        </refTemperature>
+      </thermalExpansion>
+    </mechanical>
+  <heatConduction>
+      <!-- Data obtained from : "http://www.goodfellow.com"
+           Reference(s) : "www.goodfellow.com/csp/active/gfMaterials.csp" -->
+      <!-- Remarks : "density @ 20 degree c; specific heat capacity @ 25 degree c; thermal conductivity @ 0-100 degree c." -->
+      <density>
+        <linear>
+          <real> 7870 </real>
+        </linear>
+      </density>
+      <heatCapacity>
+        <linear>
+          <real>  444 </real>
+        </linear>
+      </heatCapacity>
+      <heatConductivity>
+        <linear>
+          <isotropic>
+            <real> 80.4 </real>
+          </isotropic>
+        </linear>
+      </heatConductivity>
+    </heatConduction>
+    </material>
+</cfsMaterialDataBase>

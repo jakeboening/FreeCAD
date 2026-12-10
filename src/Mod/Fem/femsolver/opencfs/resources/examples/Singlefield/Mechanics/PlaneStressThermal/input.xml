@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<cfsSimulation xmlns="http://www.cfs++.org/simulation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.cfs++.org/simulation   https://opencfs.gitlab.io/cfs/xml/CFS-Simulation/CFS.xsd">
+
+  <documentation>
+    <title>Plane stress with thermal load (orthotropic material)</title>
+    <authors>
+      <author>Florian Toth</author>
+    </authors>
+    <date>2026-11-25</date>
+    <keywords>
+      <keyword>mechanic</keyword>
+      <keyword>temperature</keyword>
+      <keyword>thermo-mechanic</keyword>
+      <keyword>static</keyword>
+    </keywords>
+    <references>Hooke's law with thermal expansion</references>
+    <isVerified>yes</isVerified>
+    <description>Steady heat conduction drives thermal strain in a plane-stress plate.</description>
+  </documentation>
+
+  <fileFormats>
+    <input>
+      <regular geometryType="plane" region="SOLID">
+        <box xMax="1" yMax="1"/>
+        <elements nx="10" ny="10"/>
+      </regular>
+    </input>
+    <output>
+      <hdf5 id="hdf" gridId="default"/>
+      <text id="txt"/>
+    </output>
+    <materialData file="material.xml" format="xml"/>
+  </fileFormats>
+
+  <domain geometryType="plane">
+    <regionList>
+      <region name="SOLID" material="orthotropic">
+        <!-- Cancel the 2D default material rotation (alpha=-90, gamma=-90)
+             so the orthotropic tensor is used in its natural x-y plane and
+             matches the 3D companion test exactly. -->
+        <matRotation alpha="0" beta="0" gamma="0"/>
+      </region>
+    </regionList>
+  </domain>
+
+  <sequenceStep index="1">
+    <analysis><static/></analysis><pdeList><heatConduction>
+    <regionList><region name="SOLID"/></regionList>
+    <bcsAndLoads><temperature name="left" value="0"/><temperature name="right" value="1"/></bcsAndLoads>
+    <storeResults><nodeResult type="heatTemperature"><allRegions/></nodeResult></storeResults>
+    </heatConduction></pdeList></sequenceStep><sequenceStep index="2">
+    <analysis>
+      <static/>
+    </analysis>
+
+    <pdeList>
+      <mechanic subType="planeStress">
+        <regionList>
+          <region name="SOLID"/>
+        </regionList>
+
+        <bcsAndLoads>
+          <fix name="left">
+            <comp dof="x"/>
+          </fix>
+          <fix name="right">
+            <comp dof="x"/>
+          </fix>
+          <fix name="bottom">
+            <comp dof="y"/>
+          </fix>
+          <thermalStrain name="SOLID"><sequenceStep index="1"><quantity name="heatTemperature" pdeName="heatConduction"/><timeFreqMapping><constant step="1"/></timeFreqMapping></sequenceStep></thermalStrain>
+        </bcsAndLoads>
+
+        <storeResults>
+          <nodeResult type="mechDisplacement">
+            <allRegions/>
+          </nodeResult>
+          <elemResult type="mechStress">
+            <allRegions/>
+          </elemResult>
+          <elemResult type="mechStrain">
+            <allRegions/>
+          </elemResult>
+          <elemResult type="mechThermalStrain">
+            <allRegions/>
+          </elemResult>
+          <elemResult type="mechThermalStress">
+            <allRegions/>
+          </elemResult>
+        </storeResults>
+      </mechanic>
+    </pdeList>
+  </sequenceStep>
+
+</cfsSimulation>

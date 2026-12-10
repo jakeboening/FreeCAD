@@ -1,0 +1,22 @@
+{
+  "Acoustic": "Singlefield/Acoustics/PlaneWave2DConvectionReadGrid",
+  "Electrostatic": "Singlefield/Electrostatics/Cube3d",
+  "Electric flow": "Singlefield/ElecConduction/NormalCurrDens",
+  "Heat conduction": "Singlefield/Heat/HeatSource",
+  "Magnetic": "Singlefield/Magnetics/H2d_hyst_atan",
+  "Mechanic": "Singlefield/Mechanics/NodalForceExpression",
+  "Linear flow": "Singlefield/LinFlow/ViscousDissipationDivergencePart",
+  "Mesh smoothing": "Singlefield/Smooth/DeformedBeam2d",
+  "Water wave": "Singlefield/WaterWaves/SloshingEV2D_FiniteDepth",
+  "Electric flow and heat": "Coupledfield/ElecTherm/ElTh_Static",
+  "Heat and mechanics": "Singlefield/Mechanics/PlaneStressThermal",
+  "Mechanical–acoustic": "Coupledfield/MechAcou/CoupledEV2D",
+  "Magnetic and heat": "Coupledfield/MagTherm/magTherm_Plate_HarmStat",
+  "Piezoelectric": "Coupledfield/Piezo/ShearActuatorStatic2D",
+  "Linear flow and heat": "Coupledfield/LinFlowHeat/symmetricThermoviscousHeatFluxTransportSourceDensity",
+  "Linear flow and acoustics": "Coupledfield/LinFlowAcou/PlaneWave2D",
+  "Linear flow and mechanics": "Coupledfield/LinFlowMech/Cantilever2dCompressible",
+  "Linear flow and smoothing": "Coupledfield/LinFlowSmooth/ChannelUpdateGeom",
+  "Inverse acoustic source": "Singlefield/Acoustics/DipolSrcLocation",
+  "CFSdat": "CFSdat/BinaryOperations"
+}

@@ -169,6 +169,7 @@ Gui::ToolBarItem* Workbench::setupToolBars() const
     Gui::ToolBarItem* solve = new Gui::ToolBarItem(root);
     solve->setCommand("Solve");
     *solve << "FEM_CompSolvers"
+           << "FEM_OpenCFSDatPipeline"
            << "Separator"
            << "FEM_CompMechEquations"
            << "FEM_CompEmEquations"
@@ -339,6 +340,7 @@ Gui::MenuItem* Workbench::setupMenuBar() const
     root->insertItem(item, solve);
     solve->setCommand("&Solve");
     *solve << "FEM_CompSolvers"
+           << "FEM_OpenCFSDatPipeline"
            << "Separator"
            << "FEM_CompMechEquations"
            << "FEM_CompEmEquations"

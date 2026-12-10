@@ -141,6 +141,7 @@ public:
     std::set<int> getNodesByVertex(const TopoDS_Vertex& vertex) const;
     /// retrieving node IDs by element ID
     std::list<int> getElementNodes(int id) const;
+    std::list<int> getElementNodes(int id, bool vtkOrder) const;
     /// retrieving elements IDs by node ID
     std::list<int> getNodeElements(int id, SMDSAbs_ElementType type = SMDSAbs_All) const;
     /// retrieving face IDs number by face

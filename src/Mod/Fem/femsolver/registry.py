@@ -124,6 +124,8 @@ class SolverPlugin:
     #: the menu and adding it would shift the indices the DefaultSolver
     #: preference is stored against.
     show_in_menu: bool = True
+    # Solvers which own a complete multi-stage run may supply run(obj, directory, blocking).
+    run_module: str = ""
 
     def command_name(self):
         """Name of the generated command that creates this solver."""
@@ -344,6 +346,24 @@ def _register_builtin_solvers():
                 "Z88": dlg(
                     default="z88r", param_path=param + "Z88", custom_path="z88BinaryPath"
                 )
+            },
+        )
+    )
+
+    register_solver(
+        SolverPlugin(
+            type_id="Fem::SolverOpenCFS",
+            name="OpenCFS",
+            factory="makeSolverOpenCFS",
+            run_module="femsolver.opencfs.runner",
+            icon="FEM_SolverStandard",
+            menu_text="Solver openCFS",
+            tooltip="Creates an openCFS multiphysics analysis",
+            capabilities=frozenset({CAP_STRUCTURED_INPUT}),
+            check_factory="",
+            settings={
+                "OpenCFS": dlg(default="cfs", param_path=param + "OpenCFS", custom_path="BinaryPath"),
+                "CFSdat": dlg(default="cfsdat", param_path=param + "OpenCFS", custom_path="DatBinaryPath"),
             },
         )
     )

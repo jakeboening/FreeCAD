@@ -42,6 +42,7 @@
 #include <ShapeAnalysis_ShapeTolerance.hxx>
 #include <StdMeshers_Deflection1D.hxx>
 #include <StdMeshers_LocalLength.hxx>
+#include <SMDS_MeshCell.hxx>
 #include <StdMeshers_MaxElementArea.hxx>
 #include <StdMeshers_MaxLength.hxx>
 #include <StdMeshers_NumberOfSegments.hxx>
@@ -770,11 +771,18 @@ std::set<int> FemMesh::getNodesByVertex(const TopoDS_Vertex& vertex) const
 
 std::list<int> FemMesh::getElementNodes(int id) const
 {
+    return getElementNodes(id, false);
+}
+
+std::list<int> FemMesh::getElementNodes(int id, bool vtkOrder) const
+{
     std::list<int> result;
     const SMDS_MeshElement* elem = myMesh->GetMeshDS()->FindElement(id);
     if (elem) {
+        const auto& order = SMDS_MeshCell::toVtkOrder(elem->GetEntityType());
         for (int i = 0; i < elem->NbNodes(); i++) {
-            result.push_back(elem->GetNode(i)->GetID());
+            int index = vtkOrder && !order.empty() ? order[i] : i;
+            result.push_back(elem->GetNode(index)->GetID());
         }
     }
 

@@ -1210,6 +1210,23 @@ class _SolverCalculiX(CommandManager):
             FreeCADGui.doCommand(f"{cm.cli_name}.MaterialNonlinearity = True")
 
 
+class _OpenCFSDatPipeline(CommandManager):
+    def __init__(self):
+        super().__init__()
+        self.menutext = Qt.QT_TRANSLATE_NOOP("FEM_OpenCFSDatPipeline", "CFSdat Pipeline")
+        self.tooltip = Qt.QT_TRANSLATE_NOOP("FEM_OpenCFSDatPipeline", "Creates a data processing pipeline")
+        self.pixmap = "FEM_PostPipelineFromResult"
+        self.is_active = "with_analysis"
+
+    def Activated(self):
+        FreeCAD.ActiveDocument.openTransaction("Create CFSdat pipeline")
+        FreeCADGui.addModule("ObjectsFem")
+        FreeCADGui.addModule("FemGui")
+        FreeCADGui.doCommand("pipeline = ObjectsFem.makeOpenCFSDatPipeline(FreeCAD.ActiveDocument)")
+        FreeCADGui.doCommand("FemGui.getActiveAnalysis().addObject(pipeline)")
+        FreeCADGui.doCommand("FreeCADGui.ActiveDocument.setEdit(pipeline.Name)")
+
+
 class _SolverControl(CommandManager):
     "The FEM_SolverControl command definition"
 
@@ -1891,6 +1908,7 @@ FreeCADGui.addCommand("FEM_ResultShow", _ResultShow())
 FreeCADGui.addCommand("FEM_ResultsPurge", _ResultsPurge())
 FreeCADGui.addCommand("FEM_SolverCalculiXCcxTools", _SolverCcxTools())
 FreeCADGui.addCommand("FEM_SolverCalculiX", _SolverCalculiX())
+FreeCADGui.addCommand("FEM_OpenCFSDatPipeline", _OpenCFSDatPipeline())
 FreeCADGui.addCommand("FEM_SolverControl", _SolverControl())
 FreeCADGui.addCommand("FEM_SolverElmer", _SolverElmer())
 FreeCADGui.addCommand("FEM_SolverMystran", _SolverMystran())

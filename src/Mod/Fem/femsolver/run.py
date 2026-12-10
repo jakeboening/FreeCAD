@@ -38,6 +38,7 @@ __title__ = "FreeCAD FEM solver run"
 __author__ = "Markus Hovorka, Bernd Hahnebach"
 __url__ = "https://www.freecad.org"
 
+import importlib
 import os
 import os.path
 import shutil
@@ -112,6 +113,8 @@ def run_fem_solver(solver, working_dir=None, blocking=False):
     # which tools class runs this solver is the registry's business, so a
     # solver that is not shipped with FreeCAD reaches exactly this path
     plugin = registry.get_solver_for(solver)
+    if plugin is not None and plugin.run_module:
+        return importlib.import_module(plugin.run_module).run(solver, working_dir, blocking)
     if plugin is not None:
         try:
             tool = plugin.make_tools(solver)

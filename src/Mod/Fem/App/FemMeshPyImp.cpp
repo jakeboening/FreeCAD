@@ -1615,16 +1615,17 @@ PyObject* FemMeshPy::getNodesByVertex(PyObject* args) const
 PyObject* FemMeshPy::getElementNodes(PyObject* args) const
 {
     int id;
-    if (!PyArg_ParseTuple(args, "i", &id)) {
+    int vtkOrder = 0;
+    if (!PyArg_ParseTuple(args, "i|p", &id, &vtkOrder)) {
         return nullptr;
     }
 
     try {
-        std::list<int> resultSet = getFemMeshPtr()->getElementNodes(id);
-        Py::Tuple ret(resultSet.size());
+        const auto nodes = getFemMeshPtr()->getElementNodes(id, vtkOrder != 0);
+        Py::Tuple ret(nodes.size());
         int index = 0;
-        for (std::list<int>::const_iterator it = resultSet.begin(); it != resultSet.end(); ++it) {
-            ret.setItem(index++, Py::Long(*it));
+        for (int node : nodes) {
+            ret.setItem(index++, Py::Long(node));
         }
 
         return Py::new_reference_to(ret);

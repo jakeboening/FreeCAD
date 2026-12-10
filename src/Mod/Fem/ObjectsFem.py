@@ -1232,6 +1232,20 @@ def makeSolverElmer(doc, name="SolverElmer"):
     return obj
 
 
+def makeSolverOpenCFS(doc=None, name="SolverOpenCFS"):
+    """Create an openCFS simulation in the given document or the active document."""
+    from femsolver.opencfs.document import create
+
+    return create(doc or FreeCAD.ActiveDocument, name)
+
+
+def makeOpenCFSDatPipeline(doc=None, name="OpenCFSDatPipeline"):
+    """Create an editable CFSdat processing pipeline."""
+    from femsolver.opencfs.document import create
+
+    return create(doc or FreeCAD.ActiveDocument, name, pipeline=True)
+
+
 def makeSolverMystran(doc, name="SolverMystran"):
     """makeSolverMystran(document, [name]):
     makes a Mystran solver object"""

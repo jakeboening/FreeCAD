@@ -26,6 +26,7 @@
 
 # Unit test for the FEM module
 # to get the right order import as is used
+from femtest.app.test_opencfs import TestOpenCFS as FemTest27
 from femtest.app.test_femimport import TestFemImport as FemTest01
 from femtest.app.test_common import TestFemCommon as FemTest02
 from femtest.app.test_object import TestObjectCreate as FemTest03
@@ -80,3 +81,4 @@ False if FemTest23.__name__ else True
 False if FemTest24.__name__ else True
 False if FemTest25.__name__ else True
 False if FemTest26.__name__ else True
+False if FemTest27.__name__ else True

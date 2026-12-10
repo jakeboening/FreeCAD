@@ -271,7 +271,7 @@ class Response:
         if self.source == RESULT_STAT:
             if not self.quantity:
                 raise SchemaError(f"response {self.name}: ResultStat source needs a quantity")
-            if self.quantity not in RESULT_QUANTITIES:
+            if self.quantity not in RESULT_QUANTITIES and not self.quantity.startswith("openCFS/"):
                 raise SchemaError(
                     f"response {self.name}: unknown result quantity {self.quantity!r}"
                 )

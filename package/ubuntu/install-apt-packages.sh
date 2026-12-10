@@ -79,7 +79,9 @@ packages=(
   python3-dev
   python3-defusedxml
   python3-git
+  python3-h5py
   python3-lark
+  python3-lxml
   python3-markdown
   python3-matplotlib
   python3-opencamlib

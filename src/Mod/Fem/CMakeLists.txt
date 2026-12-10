@@ -287,6 +287,18 @@ SET(FemSolver_SRCS
     femsolver/writerbase.py
 )
 
+set(FemOpenCFS_SRCS
+    femsolver/opencfs/__init__.py
+    femsolver/opencfs/document.py
+    femsolver/opencfs/editor.py
+    femsolver/opencfs/mesh.py
+    femsolver/opencfs/results.py
+    femsolver/opencfs/runner.py
+    femsolver/opencfs/schema.py
+)
+file(GLOB_RECURSE FemOpenCFS_Resources CONFIGURE_DEPENDS
+    RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "femsolver/opencfs/resources/*")
+
 SET(FemSolverCalculix_SRCS
     femsolver/calculix/__init__.py
     femsolver/calculix/calculixtools.py
@@ -416,6 +428,7 @@ SET(FemTestsApp_SRCS
     femtest/app/test_security.py
     femtest/app/test_solver_elmer.py
     femtest/app/test_solver_mystran.py
+    femtest/app/test_opencfs.py
     femtest/app/test_solver_z88.py
     femtest/app/test_gmsh.py
     femtest/app/test_exploration.py
@@ -677,6 +690,8 @@ SET(FemAllScripts
     ${FemResult_SRCS}
     ${FemSolver_SRCS}
     ${FemSolverCalculix_SRCS}
+    ${FemOpenCFS_SRCS}
+    ${FemOpenCFS_Resources}
     ${FemSolverElmer_SRCS}
     ${FemSolverElmerEquations_SRCS}
     ${FemSolverFenics_SRCS}
@@ -720,6 +735,8 @@ INSTALL(FILES ${FemMesh_SRCS} DESTINATION Mod/Fem/femmesh)
 INSTALL(FILES ${FemObjects_SRCS} DESTINATION Mod/Fem/femobjects)
 INSTALL(FILES ${FemResult_SRCS} DESTINATION Mod/Fem/femresult)
 INSTALL(FILES ${FemSolver_SRCS} DESTINATION Mod/Fem/femsolver)
+install(FILES ${FemOpenCFS_SRCS} DESTINATION Mod/Fem/femsolver/opencfs)
+install(DIRECTORY femsolver/opencfs/resources DESTINATION Mod/Fem/femsolver/opencfs)
 INSTALL(FILES ${FemSolverCalculix_SRCS} DESTINATION Mod/Fem/femsolver/calculix)
 INSTALL(FILES ${FemSolverElmer_SRCS} DESTINATION Mod/Fem/femsolver/elmer)
 INSTALL(FILES ${FemSolverElmerEquations_SRCS} DESTINATION Mod/Fem/femsolver/elmer/equations)
@@ -823,6 +840,7 @@ endif(BUILD_FEM_VTK_PYTHON)
 SET(FemGuiTests_SRCS
     femtest/gui/__init__.py
     femtest/gui/test_open.py
+    femtest/gui/test_opencfs.py
 )
 
 SET(FemGuiUtils_SRCS

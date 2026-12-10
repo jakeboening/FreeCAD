@@ -368,7 +368,12 @@ class Evaluator:
         if self.solver is None:
             return
 
-        from femsolver import run as solver_run
+        from femsolver import registry, run as solver_run
+
+        plugin = registry.get_solver_for(self.solver)
+        if plugin and plugin.run_module:
+            solver_run.run_fem_solver(self.solver, working_dir, blocking=True)
+            return
 
         # Remove whatever the previous design point left behind.  The solver
         # updates its result object *in place*, so a stale result is
@@ -512,6 +517,12 @@ class Evaluator:
         return found
 
     def _extract_result_stat(self, response):
+        if response.quantity.startswith("openCFS/"):
+            from femsolver.opencfs.results import response_range
+
+            results = [obj for obj in self.doc.Objects if hasattr(obj, "OpenCFSSequence")]
+            low, high = response_range(results, response.quantity, response.load_step)
+            return self._aggregate(response.aggregate, low, high)
         res_obj = None
         if response.result_object:
             res_obj = self.doc.getObject(response.result_object)
