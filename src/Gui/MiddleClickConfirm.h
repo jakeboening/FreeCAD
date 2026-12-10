@@ -28,6 +28,7 @@
 
 class QAbstractButton;
 class QWidget;
+class QDialog;
 
 namespace Gui
 {
@@ -53,6 +54,9 @@ class GuiExport MiddleClickConfirm: public QObject
     Q_OBJECT
 
 public:
+    /// Run a datum editor while the viewport can still receive navigation events.
+    static int execFromView(QDialog& dialog);
+    static bool confirmFromView();
     /// Installs the application-wide filter.  Safe to call more than once.
     static void install();
     /// Preferences/View MiddleClickConfirm, on by default.

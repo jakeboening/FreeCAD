@@ -2289,11 +2289,19 @@ SbBool NavigationStyle::processEvent(const SoEvent* const ev)
     // Remembered before the navigation styles get at the event, since only some
     // of them keep the middle button's own press time.
     if (SoMouseButtonEvent::isButtonPressEvent(ev, SoMouseButtonEvent::BUTTON3)) {
+        middleTapPending = true;
         this->middleDownTime = ev->getTime();
         this->middleDownPos = ev->getPosition();
     }
-    else {
-        confirmActiveDialog(ev);
+    else if (middleTapPending) {
+        const SbVec2s delta = ev->getPosition() - middleDownPos;
+        if (std::abs(delta[0]) > 2 || std::abs(delta[1]) > 2) {
+            middleTapPending = false;
+        }
+        else if (SoMouseButtonEvent::isButtonReleaseEvent(ev, SoMouseButtonEvent::BUTTON3)) {
+            middleTapPending = false;
+            confirmActiveDialog(ev);
+        }
     }
 
     const ViewerMode curmode = this->currentmode;
@@ -2885,17 +2893,9 @@ SbBool NavigationStyle::confirmActiveDialog(const SoEvent* const ev)
         return false;
     }
 
-    if (!Gui::Control().activeDialog()) {
+    if (!MiddleClickConfirm::confirmFromView()) {
         return false;
     }
-
-    // Accepting tears down the dialog, and with it whatever is being edited, so
-    // it happens once this event is off the stack rather than underneath it.
-    QTimer::singleShot(0, QCoreApplication::instance(), []() {
-        if (Gui::Control().activeDialog()) {
-            Gui::Control().accept();
-        }
-    });
 
     // The event is deliberately not consumed.  Swallowing the release would
     // leave the navigation style believing the middle button is still down, and

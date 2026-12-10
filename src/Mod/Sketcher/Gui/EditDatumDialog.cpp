@@ -28,6 +28,7 @@
 
 #include <Base/Tools.h>
 #include <Gui/Application.h>
+#include <Gui/MiddleClickConfirm.h>
 #include <Gui/CommandT.h>
 #include <Gui/Document.h>
 #include <Gui/MainWindow.h>
@@ -220,7 +221,7 @@ int EditDatumDialog::exec(bool atCursor)
             dlg.setGeometry(x, y, dlg.geometry().width(), dlg.geometry().height());
         }
 
-        return dlg.exec();
+        return Gui::MiddleClickConfirm::execFromView(dlg);
     }
 
     return QDialog::Rejected;

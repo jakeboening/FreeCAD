@@ -2629,6 +2629,24 @@ bool ViewProviderSketch::isSelectable() const
         return PartGui::ViewProvider2DObject::isSelectable();
 }
 
+namespace
+{
+Base::BoundBox3d sketchGeometryBounds(const Sketcher::SketchObject& sketch)
+{
+    Base::BoundBox3d bounds;
+    for (const auto* geometry : sketch.getInternalGeometry()) {
+        bounds.Add(geometry->getBoundBox());
+    }
+    // The first two projected geometries are the infinite sketch axes.
+    for (int id = Sketcher::GeoEnum::RefExt; id >= -sketch.getExternalGeometryCount(); --id) {
+        if (const auto* geometry = sketch.getGeometry(id)) {
+            bounds.Add(geometry->getBoundBox());
+        }
+    }
+    return bounds;
+}
+}
+
 Base::BoundBox3d ViewProviderSketch::_getBoundingBox(
     const char* subname,
     const Base::Matrix4D* mat,
@@ -2672,15 +2690,8 @@ Base::BoundBox3d ViewProviderSketch::_getBoundingBox(
 
     // Case 1: Whole Sketch (empty) or Axes
     if (name.empty() || name == "H_Axis" || name == "V_Axis") {
-        // Add Internal Geometry
-        for (int i = 0; i <= obj->getHighestCurveIndex(); ++i) {
-            addGeometryBBox(i);
-        }
-        // Add External Geometry
-        for (int i = 0; i < obj->getExternalGeometryCount(); ++i) {
-            addGeometryBBox(Sketcher::GeoEnum::RefExt - i);
-        }
-        // Add Root Point
+        bbox = sketchGeometryBounds(*obj);
+        // The origin is also selectable in a whole-sketch bounding box.
         bbox.Add(Base::Vector3d(0.0, 0.0, 0.0));
     }
     // Case 2: Specific sub-element selected
@@ -4685,18 +4696,37 @@ void ViewProviderSketch::setEditViewer(Gui::View3DInventorViewer* viewer, int Mo
 
     SbRotation rot((float)tmp[0], (float)tmp[1], (float)tmp[2], (float)tmp[3]);
 
-    // Will the sketch be visible from the new position (#0000957)?
-    //
+    // Face the sketch plane and frame its geometry.  Orientation-only
+    // animation used to overwrite the fit, so the 3D zoom was kept.
     SoCamera* camera = viewer->getSoRenderManager()->getCamera();
-    SbVec3f curdir;// current view direction
-    camera->orientation.getValue().multVec(SbVec3f(0, 0, -1), curdir);
-    SbVec3f plnpos = Base::convertTo<SbVec3f>(plm.getPosition());
-    camera->position.setValue(plnpos - camera->focalDistance.getValue() * curdir);
-    viewer->setCameraOrientation(rot);
-    if (getSketchObject()->Geometry.getSize() > 0 || getSketchObject()->ExternalGeometry.getSize() > 0) {
-        std::vector<App::SubObjectT> objs;
-        objs.emplace_back(getObject(), "");
-        viewer->viewObjects(objs);
+    if (camera) {
+        const Gui::View3DInventorViewer::CameraPose from = viewer->cameraPose();
+
+        SbVec3f viewDir;
+        rot.multVec(SbVec3f(0, 0, -1), viewDir);
+        SbVec3f plnpos = Base::convertTo<SbVec3f>(plm.getPosition());
+        camera->orientation.setValue(rot);
+        camera->position.setValue(plnpos - camera->focalDistance.getValue() * viewDir);
+
+        auto bounds = sketchGeometryBounds(*getSketchObject());
+        if (bounds.IsValid()) {
+            bounds = bounds.Transformed(plm.toMatrix());
+            SbBox3f box(
+                static_cast<float>(bounds.MinX),
+                static_cast<float>(bounds.MinY),
+                static_cast<float>(bounds.MinZ),
+                static_cast<float>(bounds.MaxX),
+                static_cast<float>(bounds.MaxY),
+                static_cast<float>(bounds.MaxZ)
+            );
+            float aspect =
+                viewer->getSoRenderManager()->getViewportRegion().getViewportAspectRatio();
+            camera->viewBoundingBox(box, aspect, 1.0F);
+        }
+
+        const Gui::View3DInventorViewer::CameraPose to = viewer->cameraPose();
+        viewer->setCameraPose(from);
+        viewer->animateCameraTo(to);
     }
 
     viewer->setEditing(true);

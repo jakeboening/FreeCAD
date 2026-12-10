@@ -67,6 +67,23 @@ class TestSketchPlacementUpdate(SketcherGuiTestCase):
 
         self.doc.recompute()
 
+    def test_entering_edit_frames_offset_geometry(self):
+        import Part
+
+        sketch = self.doc.addObject("Sketcher::SketchObject", "OffsetSketch")
+        sketch.Placement = Base.Placement(Base.Vector(50, -20, 10), Base.Rotation())
+        start, end = Base.Vector(200, 200, 0), Base.Vector(220, 200, 0)
+        sketch.addGeometry(Part.LineSegment(start, end), False)
+        self.doc.recompute()
+        FreeCADGui.ActiveDocument.setEdit(sketch.Name)
+        view = FreeCADGui.ActiveDocument.activeView()
+        prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/View")
+        self.flush_gui(prefs.GetInt("AnimationDuration", 500) + 100)
+        x, y = view.getPointOnScreen(sketch.Placement.multVec((start + end) * 0.5))
+        width, height = view.getSize()
+        self.assertAlmostEqual(x, width / 2, delta=2)
+        self.assertAlmostEqual(y, height / 2, delta=2)
+
     def test_attachment_offset_updates_in_edit_mode(self):
         """
         test that changing AttachmentOffset while editing updates the transform.

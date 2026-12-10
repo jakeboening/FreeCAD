@@ -35,12 +35,54 @@
 #include <App/Application.h>
 #include <Base/Parameter.h>
 
+#include <QEventLoop>
+#include <QPointer>
+#include <QScopedValueRollback>
+
 #include "MiddleClickConfirm.h"
 #include "Control.h"
 #include "TaskView/TaskView.h"
 
 
 using namespace Gui;
+
+namespace {
+QPointer<QDialog> viewportDialog;
+
+bool confirmTask()
+{
+    auto* target = Control().activeDialog();
+    if (!target) {
+        return false;
+    }
+    QTimer::singleShot(0, qApp, [target]() {
+        if (Control().activeDialog() == target && !viewportDialog) {
+            Control().accept();
+        }
+    });
+    return true;
+}
+}
+
+int MiddleClickConfirm::execFromView(QDialog& dialog)
+{
+    QScopedValueRollback<QPointer<QDialog>> restore(viewportDialog, &dialog);
+    QEventLoop loop;
+    QObject::connect(&dialog, &QDialog::finished, &loop, &QEventLoop::quit);
+    dialog.setWindowModality(Qt::NonModal);
+    dialog.show();
+    dialog.raise();
+    dialog.activateWindow();
+    if (dialog.isVisible()) {
+        loop.exec();
+    }
+    return dialog.result();
+}
+
+bool MiddleClickConfirm::confirmFromView()
+{
+    return viewportDialog ? confirm(viewportDialog) : confirmTask();
+}
 
 MiddleClickConfirm::MiddleClickConfirm(QObject* parent)
     : QObject(parent)
@@ -155,12 +197,7 @@ bool MiddleClickConfirm::eventFilter(QObject* watched, QEvent* event)
         if (!Control().activeDialog() || !enabled()) {
             return false;
         }
-        QTimer::singleShot(0, qApp, []() {
-            if (Control().activeDialog()) {
-                Control().accept();
-            }
-        });
-        return true;
+        return confirmFromView();
     }
 
     // Likewise a dialog, whether it is a window of its own or sits in a dock.

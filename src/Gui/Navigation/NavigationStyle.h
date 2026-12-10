@@ -440,6 +440,7 @@ protected:
     SbPlane panningplane;
     SbTime centerTime;
     /// When and where the middle button went down, to tell a tap from a pan.
+    bool middleTapPending = false;
     SbTime middleDownTime;
     SbVec2s middleDownPos;
     SbBool lockrecenter;
