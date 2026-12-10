@@ -20,6 +20,13 @@ class TestOpenCFSEditor(unittest.TestCase):
         self.panel = Panel
         self.job = ObjectsFem.makeSolverOpenCFS(self.doc)
 
+    def test_panel_stops_when_job_is_removed(self):
+        panel = self.panel(self.job)
+        self.addCleanup(panel.form.deleteLater)
+        self.doc.removeObject(self.job.Name)
+        panel.update_status()
+        self.assertFalse(panel.timer.isActive())
+
     def test_guided_edit_and_pipeline_connections(self):
         panel = self.panel(self.job)
         self.addCleanup(panel.form.deleteLater)

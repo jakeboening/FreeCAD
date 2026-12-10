@@ -434,7 +434,12 @@ class Panel:
             handle.cancel()
 
     def update_status(self):
-        state = self.obj.RunStatus
+        try:
+            state = self.obj.RunStatus
+        except ReferenceError:
+            # Qt may deliver a timer tick between document removal and widget deletion.
+            self.timer.stop()
+            return
         if state and state != getattr(self, "last_status", None):
             self.status.setText(f"{state}\n{self.obj.LastRunDirectory}")
         self.last_status = state
